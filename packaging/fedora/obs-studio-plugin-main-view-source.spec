@@ -14,7 +14,6 @@ This plugin is compatible with Source Record filter or Dedicated NDI filter.
 
 %prep
 %autosetup -p1
-sed -i -e 's/project(obs-/project(/g' CMakeLists.txt
 
 %build
 %{cmake} -DLINUX_RPATH=OFF -DQT_VERSION=6 -DINSTALL_LICENSE_FILES:BOOL=OFF
