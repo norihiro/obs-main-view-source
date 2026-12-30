@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.12)
 
-project(obs-main-view-source VERSION 0.3.0)
+project(main-view-source VERSION 0.4.0)
 
 set(PLUGIN_AUTHOR "Norihiro Kamae")
 
@@ -25,12 +25,10 @@ configure_file(
 	plugin-macros.generated.h
 )
 
-set(PLUGIN_SOURCES
+add_library(${PROJECT_NAME} MODULE
 	src/plugin-main.c
 	src/main-view-source.c
 )
-
-add_library(${PROJECT_NAME} MODULE ${PLUGIN_SOURCES})
 
 target_link_libraries(${PROJECT_NAME}
 	OBS::libobs
@@ -48,11 +46,22 @@ if(OS_WINDOWS)
 	endif()
 
 	target_link_libraries(${PROJECT_NAME} OBS::w32-pthreads)
+
+	set(LICENSE_DESTINATION "${PROJECT_NAME}/data")
+
+	set(DLL_DESCRIPTION "built against OBS Studio ${libobs_VERSION}")
+	configure_file(
+		src/version-windows.rc.in
+		version-windows.rc
+	)
+	target_sources(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/version-windows.rc)
 endif()
 
 if(OS_LINUX)
 	target_compile_options(${PROJECT_NAME} PRIVATE -Wall -Wextra)
 	target_link_options(${PROJECT_NAME} PRIVATE -Wl,-z,defs)
+
+	set(LICENSE_DESTINATION ${CMAKE_INSTALL_DOCDIR})
 
 	if(ENABLE_COVERAGE)
 		target_compile_options(${PROJECT_NAME} PRIVATE -coverage -fprofile-update=atomic)
@@ -63,18 +72,33 @@ if(OS_LINUX)
 	endif()
 endif()
 
-if(APPLE)
+if(OS_MACOS)
 	set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -stdlib=libc++ -fvisibility=default")
+
+	set(LICENSE_DESTINATION "${PROJECT_NAME}.plugin/Contents/Resources")
 
 	set_target_properties(${PROJECT_NAME} PROPERTIES PREFIX "")
 	set(MACOSX_PLUGIN_GUI_IDENTIFIER "${MACOS_BUNDLEID}")
 	set(MACOSX_PLUGIN_BUNDLE_VERSION "${PROJECT_VERSION}")
 	set(MACOSX_PLUGIN_SHORT_VERSION_STRING "1")
+
+	if(ENABLE_COVERAGE)
+		target_compile_options(${PROJECT_NAME} PRIVATE -coverage)
+		target_link_options(${PROJECT_NAME} PRIVATE --coverage)
+	endif()
 endif()
 
 file(GENERATE OUTPUT .gitignore CONTENT "*\n")
 
 setup_plugin_target(${PROJECT_NAME})
+
+option(INSTALL_LICENSE_FILES "Install license files" ON)
+if(INSTALL_LICENSE_FILES)
+	install(FILES
+		LICENSE
+		DESTINATION ${LICENSE_DESTINATION}
+	)
+endif()
 
 if(${CMAKE_SOURCE_DIR} STREQUAL ${CMAKE_CURRENT_SOURCE_DIR})
 	configure_file(
@@ -94,5 +118,9 @@ if(${CMAKE_SOURCE_DIR} STREQUAL ${CMAKE_CURRENT_SOURCE_DIR})
 	configure_file(
 		installer/installer-macOS.pkgproj.in
 		installer-macOS.generated.pkgproj
+	)
+	configure_file(
+		installer/installer-macOS-post.sh.in
+		installer-macOS-post.generated.sh
 	)
 endif()

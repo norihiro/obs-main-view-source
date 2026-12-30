@@ -11,7 +11,7 @@ Build-Depends:
 Standards-Version: 4.6.0
 Homepage: https://github.com/norihiro/obs-main-view-source/
 
-Package: main-view-source-for-obs-for-obs
+Package: main-view-source-for-obs
 Architecture: any
 Depends: ${shlibs:Depends}, ${misc:Depends}
 Description: Main view source plugin for OBS Studio
