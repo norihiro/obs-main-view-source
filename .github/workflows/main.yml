@@ -25,10 +25,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - obs: 28
-            ubuntu: 'ubuntu-22.04'
-          - obs: 30
-            ubuntu: 'ubuntu-22.04'
           - obs: 32
             ubuntu: 'ubuntu-24.04'
           - obs: 33
@@ -254,13 +250,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - obs: 28
-            arch: 'x64'
-            runner: 'windows-2022'
-          - obs: 30
-            arch: 'x64'
-            runner: 'windows-2022'
-            obs-onsdriver: '< 32'
           - obs: 32
             arch: 'x64'
             runner: 'windows-2022'
